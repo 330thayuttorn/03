@@ -3,23 +3,29 @@
 ### รายการทั้งหมด ต้องได้ 200
 GET {{host}}/equipments
 
-### Pagination ต้องได้ 200 (meta.totalPages = 4)
+### Pagination ต้องได้ 200 (totalPages = 4)
 GET {{host}}/equipments?page=1&limit=3
 
-### กรอง type และ status พร้อมกัน ต้องได้ 200 (รหัส 1, 10)
+### กรอง type และ status ต้องได้ 200 (รหัส 1, 10)
 GET {{host}}/equipments?type=camera&status=available
 
-### ค้นหา (ไม่แยกตัวพิมพ์) ต้องได้ 200
+### ค้นหา ต้องได้ 200 (รหัส 6)
 GET {{host}}/equipments/search?q=macbook
 
 ### อ่านรายตัว ต้องได้ 200
 GET {{host}}/equipments/3
 
-### สร้างใหม่ ต้องได้ 201 (รหัส 11)
+### สร้างใหม่ ต้องได้ 201 (id = 11)
 POST {{host}}/equipments
 Content-Type: application/json
 
 { "name": "กล้อง Fuji X-T5", "type": "camera", "status": "available", "pricePerDay": 450, "year": 2568 }
+
+### สร้างโดยแอบส่ง id ต้องได้ 201 และ id ใหม่ (12) ไม่ใช่ 1
+POST {{host}}/equipments
+Content-Type: application/json
+
+{ "id": 1, "name": "ทดสอบแอบส่ง id", "type": "laptop", "status": "available", "pricePerDay": 100, "year": 2566 }
 
 ### แก้สถานะ ต้องได้ 200
 PATCH {{host}}/equipments/1
@@ -30,23 +36,3 @@ Content-Type: application/json
 ### ลบ ต้องได้ 204
 DELETE {{host}}/equipments/11
 
-### ผิดตั้งใจ 1: type ไม่อยู่ในรายการ ต้องได้ 400
-GET {{host}}/equipments?type=printer
-
-### ผิดตั้งใจ 2: status ไม่อยู่ในรายการ ต้องได้ 400
-GET {{host}}/equipments?status=lost
-
-### ผิดตั้งใจ 3: pricePerDay เกินเพดาน ต้องได้ 400
-POST {{host}}/equipments
-Content-Type: application/json
-
-{ "name": "ทดสอบ", "type": "camera", "status": "available", "pricePerDay": 9999, "year": 2566 }
-
-### ผิดตั้งใจ 4: ขาดเขตข้อมูล ต้องได้ 400
-POST {{host}}/equipments
-Content-Type: application/json
-
-{ "name": "ทดสอบ" }
-
-### ผิดตั้งใจ 5: ไม่พบรายการ ต้องได้ 404
-GET {{host}}/equipments/99

@@ -1,56 +1,74 @@
 @host = http://localhost:3000/v1
 
-### อ่านรายการหน้าแรก หน้าละ 3 รายการ ต้องได้ 200
+
+
+### อ่านรายการ ต้องได้ 200 (meta = page 1, limit 3, total 10, totalPages 4)
 GET {{host}}/books?page=1&limit=3
 
-### กรองตามหมวด ต้องได้ 200 (3 รายการ: รหัส 3, 6, 8)
-GET {{host}}/books?category=programming
+### page=0 ต้องได้ 400 errors ระบุ field page
+GET {{host}}/books?page=0
 
-### ค้นหาจากคำสำคัญ ต้องได้ 200 (รหัส 4 และ 10)
+### limit=100 ต้องได้ 400 errors ระบุ field limit
+GET {{host}}/books?limit=100
+
+### category ไม่อยู่ในรายการ ต้องได้ 400 errors ระบุ field category
+GET {{host}}/books?category=unknown
+
+### q ว่าง ต้องได้ 400 (หลัง trim แล้วว่าง)
+GET {{host}}/books/search?q=
+
+### ค้นหาปกติ ต้องได้ 200 (รหัส 4 และ 10)
 GET {{host}}/books/search?q=ฐานข้อมูล
 
-### อ่านรายตัว ต้องได้ 200
-GET {{host}}/books/3
-
-### สร้างรายการใหม่ ต้องได้ 201 (รหัส 11)
+### POST ไม่ส่ง title และ price ติดลบ ต้องได้ 400 errors 2 รายการ (title, price)
 POST {{host}}/books
 Content-Type: application/json
 
-{
-  "title": "วิศวกรรมซอฟต์แวร์",
-  "author": "สิรินทร์ ใจงาม",
-  "category": "programming",
-  "price": 440,
-  "year": 2567
-}
+{ "author": "ผู้ทดสอบ", "category": "ai", "price": -5, "year": 2567 }
 
-### แก้ราคาหนังสือเล่มที่ 3 ต้องได้ 200
+### POST แอบส่ง id: 1 ต้องได้ 201 id ใหม่คือ 11 (id: 1 ถูกตัดทิ้ง)
+POST {{host}}/books
+Content-Type: application/json
+
+{ "id": 1, "title": "หนังสือแทรกแซงรหัส", "author": "ผู้ทดสอบ", "category": "programming", "price": 300, "year": 2567, "isVerified": true }
+
+### PATCH Body ว่าง ต้องได้ 400
+PATCH {{host}}/books/3
+Content-Type: application/json
+
+{}
+
+### PATCH ส่งเฉพาะ id ต้องได้ 400 (พบคีย์ที่ไม่รู้จัก)
+PATCH {{host}}/books/3
+Content-Type: application/json
+
+{ "id": 99 }
+
+### PATCH ปกติ ต้องได้ 200
 PATCH {{host}}/books/3
 Content-Type: application/json
 
 { "price": 350 }
 
-### ลบหนังสือเล่มที่ 11 ต้องได้ 204 และไม่มีส่วนเนื้อหา
-DELETE {{host}}/books/11
-
-### ผิดตั้งใจ 1: ไม่พบรายการ ต้องได้ 404
-GET {{host}}/books/99
-
-### ผิดตั้งใจ 2: page=0 ต้องได้ 400
-GET {{host}}/books?page=0
-
-### ผิดตั้งใจ 3: limit เกินเพดาน ต้องได้ 400
-GET {{host}}/books?limit=100
-
-### ผิดตั้งใจ 4: id ไม่ใช่ตัวเลข ต้องได้ 400
+### id ไม่ใช่ตัวเลข ต้องได้ 400 (จาก ParseIntPipe ไม่มีอาเรย์ errors)
 GET {{host}}/books/abc
 
-### ผิดตั้งใจ 5: ไม่ระบุ q ต้องได้ 400
-GET {{host}}/books/search
+### ไม่พบรายการ ต้องได้ 404
+GET {{host}}/books/99
 
-### ผิดตั้งใจ 6: ไม่ใส่ /v1 ต้องได้ 404
-GET http://localhost:3000/books/3
-### ลบหนังสือเล่มที่ 1 ต้องได้ 204 และไม่มี Body
-DELETE {{host}}/books/1
+### ลบ ต้องได้ 204
+DELETE {{host}}/books/11
 
 
+
+### ทดลองที่ 1: ผิดชนิดและขอบเขตทุกเขตข้อมูล ต้องได้ 400 errors 4 รายการ
+POST {{host}}/books
+Content-Type: application/json
+
+{ "title": "", "author": "ผู้ทดสอบ", "category": "unknown_cat", "price": "แพงมาก", "year": -99 }
+
+### ทดลองที่ 2: แอบส่ง id และ isVerified ต้องได้ 201 โดยไม่มีสองเขตข้อมูลนี้
+POST {{host}}/books
+Content-Type: application/json
+
+{ "id": 1, "title": "หนังสือแทรกแซงรหัส", "author": "ผู้ทดสอบ", "category": "programming", "price": 300, "year": 2567, "isVerified": true }
